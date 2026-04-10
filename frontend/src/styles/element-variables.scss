@@ -1,0 +1,13 @@
+// frontend/src/styles/element-variables.scss
+
+// We can override Element Plus default variables here.
+// For a full list of variables, see:
+// https://github.com/element-plus/element-plus/blob/dev/packages/theme-chalk/src/common/var.scss
+
+@forward "element-plus/theme-chalk/src/common/var.scss" with (
+  $colors: (
+    "primary": (
+      "base": #409EFF,
+    ),
+  )
+);
