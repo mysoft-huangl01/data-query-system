@@ -3,7 +3,7 @@ Data Query Service
 Handles data queries with multiple dimensions
 """
 from sqlalchemy.orm import Session
-from sqlalchemy import func, or_
+from sqlalchemy import func
 from typing import List, Optional, Dict, Union
 from app.models.models import BusinessType, CostIndicator
 from app.models.schemas import (
@@ -12,8 +12,7 @@ from app.models.schemas import (
     CostIndicatorResponse,
     CostSummaryResponse,
     CostSummaryMode1Data,
-    CostSummaryMode2Data,
-    CostSummaryRow
+    CostSummaryMode2Data
 )
 import logging
 

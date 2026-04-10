@@ -10,7 +10,7 @@ export const uploadExcel = async (file) => {
     },
     onUploadProgress: (progressEvent) => {
       const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total)
-      return progress
+      console.log(`Upload progress: ${progress}%`)
     }
   })
 }

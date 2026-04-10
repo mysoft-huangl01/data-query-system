@@ -13,13 +13,6 @@ export const useAppStore = defineStore('app', {
     }
   }),
 
-  getters: {
-    isLoading: (state) => state.loading,
-    getBusinessTypes: (state) => state.businessTypes,
-    getProfessionalTypes: (state) => state.professionalTypes,
-    getIndicatorTypes: (state) => state.indicatorTypes
-  },
-
   actions: {
     setLoading(value) {
       this.loading = value

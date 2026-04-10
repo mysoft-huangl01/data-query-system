@@ -34,15 +34,6 @@ class BusinessTypeCreate(BusinessTypeBase):
     pass
 
 
-class BusinessTypeResponse(BusinessTypeBase):
-    """业态响应模型"""
-    id: int
-    created_at: datetime
-
-    class Config:
-        from_attributes = True
-
-
 # Cost Indicator Schemas
 class CostIndicatorBase(BaseModel):
     """造价指标基础模型"""
@@ -136,14 +127,6 @@ class IndicatorNamesResponse(BaseModel):
 
 
 # Cost Summary Schemas
-class CostSummaryRow(BaseModel):
-    """成本汇总行"""
-    subject_code: Optional[str] = None  # 科目编码（如 A0401）
-    subject_name: str  # 科目名称（如 地下工程）
-    level: int = 1  # 层级（用于缩进）
-    parent_code: Optional[str] = None  # 父科目编码
-
-
 class CostSummaryMode1Data(BaseModel):
     """模式一数据：按业态分列"""
     business_types: List[str]  # 业态列表
