@@ -1,6 +1,8 @@
 """
 FastAPI Application Entry Point
 """
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.models.database import init_db
@@ -13,16 +15,21 @@ app = FastAPI(
     version="1.0.0"
 )
 
+API_ROUTE_PREFIX = "" if os.getenv("VERCEL") else "/api"
+ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:3000",
+    "https://data-query-system.vercel.app",
+]
+
 
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",  # Vite dev server
-        "http://localhost:3000",  # Alternative dev server
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -86,8 +93,8 @@ async def health_check():
 # Include API routers
 from app.api import upload, query
 
-app.include_router(upload.router, prefix="/api")
-app.include_router(query.router, prefix="/api")
+app.include_router(upload.router, prefix=API_ROUTE_PREFIX)
+app.include_router(query.router, prefix=API_ROUTE_PREFIX)
 
 
 if __name__ == "__main__":

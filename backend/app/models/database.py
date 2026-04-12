@@ -7,7 +7,10 @@ import os
 
 # Database file path
 DB_DIR = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-DB_PATH = os.path.join(DB_DIR, "data", "cache.db")
+DEFAULT_DB_PATH = os.path.join(DB_DIR, "data", "cache.db")
+DB_PATH = os.getenv("DB_PATH") or (
+    "/tmp/cache.db" if os.getenv("VERCEL") else DEFAULT_DB_PATH
+)
 
 # Create SQLite engine
 engine = create_engine(
