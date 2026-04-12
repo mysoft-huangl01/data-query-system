@@ -214,4 +214,4 @@ class CacheService:
             是否为空
         """
         stats = self.get_cache_stats()
-        return stats['business_count'] == 0
+        return stats['business_count'] == 0 or stats['indicator_count'] == 0
