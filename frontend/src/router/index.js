@@ -1,15 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../views/Home.vue'
 import DataImport from '../views/DataImport.vue'
 import DataQuery from '../views/DataQuery.vue'
 
 const routes = [
   {
     path: '/',
-    name: 'Home',
-    component: Home,
+    name: 'DataQueryHome',
+    component: DataQuery,
     meta: {
-      title: '首页'
+      title: '指标数据查询'
     }
   },
   {
@@ -22,11 +21,7 @@ const routes = [
   },
   {
     path: '/query',
-    name: 'DataQuery',
-    component: DataQuery,
-    meta: {
-      title: '数据查询'
-    }
+    redirect: '/'
   }
 ]
 

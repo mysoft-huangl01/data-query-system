@@ -4,9 +4,8 @@
       <div class="header-content">
         <h1 class="app-title">造价指标数据台账</h1>
         <nav class="nav-menu">
-          <router-link to="/" class="nav-link">首页</router-link>
+          <router-link to="/" class="nav-link">指标数据查询</router-link>
           <router-link to="/import" class="nav-link">数据导入</router-link>
-          <router-link to="/query" class="nav-link">数据查询</router-link>
         </nav>
       </div>
     </el-header>
@@ -67,7 +66,7 @@
     background-color: var(--el-color-primary-light-3);
   }
 
-  &.router-link-active {
+  &.router-link-exact-active {
     background-color: var(--el-color-primary-light-5);
   }
 }
@@ -80,5 +79,4 @@
   min-height: calc(100vh - 60px);
 }
 </style>
-
 
