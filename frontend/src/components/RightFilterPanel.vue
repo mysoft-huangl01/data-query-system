@@ -227,44 +227,16 @@
       </el-row>
     </el-form>
 
-    <!-- 指标类型平铺按钮组 -->
-    <div v-if="indicatorTypes.length > 0" class="indicator-types-section">
-      <div class="types-label">
-        <el-icon><PriceTag /></el-icon>
-        指标类型：
-      </div>
-      <div class="types-buttons">
-        <el-button
-          :type="filterForm.indicatorType === '' ? 'primary' : 'default'"
-          size="small"
-          @click="handleIndicatorTypeClick('')"
-        >
-          全部
-        </el-button>
-        <el-button
-          v-for="type in indicatorTypes"
-          :key="type"
-          :type="filterForm.indicatorType === type ? 'primary' : 'default'"
-          size="small"
-          @click="handleIndicatorTypeClick(type)"
-        >
-          {{ type }}
-        </el-button>
-      </div>
-    </div>
+    <!-- 指标类型平铺按钮组 (现在移动到IndicatorDataView) -->
   </el-card>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { Filter, RefreshLeft, Search, PriceTag } from '@element-plus/icons-vue'
+import { Filter, RefreshLeft, Search } from '@element-plus/icons-vue'
 
 const props = defineProps({
   businessTypes: {
-    type: Array,
-    default: () => []
-  },
-  indicatorTypes: {
     type: Array,
     default: () => []
   },
@@ -278,7 +250,6 @@ const emit = defineEmits(['query', 'reset', 'filterChange'])
 
 const filterForm = ref({
   businessType: '',
-  indicatorType: '',
   structureType: '',
   foundationType: '',
   floorCountMin: null,
@@ -290,7 +261,6 @@ const filterForm = ref({
   load: '',
   columnGrid: '',
   hasBasement: '',
-  // 新增字段
   projectName: '',
   totalAreaMin: null,
   totalAreaMax: null,
@@ -307,7 +277,6 @@ const handleQuery = () => {
 const handleReset = () => {
   filterForm.value = {
     businessType: '',
-    indicatorType: '',
     structureType: '',
     foundationType: '',
     floorCountMin: null,
@@ -319,7 +288,6 @@ const handleReset = () => {
     load: '',
     columnGrid: '',
     hasBasement: '',
-    // 新增字段
     projectName: '',
     totalAreaMin: null,
     totalAreaMax: null,
@@ -333,13 +301,6 @@ const handleReset = () => {
 
 const handleFilterChange = () => {
   emit('filterChange', { ...filterForm.value })
-}
-
-const handleIndicatorTypeClick = (type) => {
-  console.log('🎯 Indicator type clicked:', type)
-  filterForm.value.indicatorType = type
-  console.log('📝 filterForm updated:', filterForm.value)
-  handleFilterChange()
 }
 </script>
 
@@ -379,30 +340,5 @@ const handleIndicatorTypeClick = (type) => {
 .range-separator {
   padding: 0 8px;
   color: var(--el-text-color-secondary);
-}
-
-.indicator-types-section {
-  padding-top: 15px;
-  border-top: 1px solid var(--el-border-color-lighter);
-}
-
-.types-label {
-  font-size: 14px;
-  color: var(--el-text-color-regular);
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-weight: 500;
-}
-
-.types-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.types-buttons .el-button {
-  margin: 0;
 }
 </style>
