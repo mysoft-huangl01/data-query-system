@@ -162,7 +162,10 @@ async def get_business_types(db: Session = Depends(get_db)):
 
 
 @router.get("/indicator-types", response_model=IndicatorTypesResponse)
-async def get_indicator_types(db: Session = Depends(get_db)):
+async def get_indicator_types(
+    professional_type: str = None,
+    db: Session = Depends(get_db)
+):
     """
     获取所有指标类型
 
@@ -171,7 +174,7 @@ async def get_indicator_types(db: Session = Depends(get_db)):
     """
     try:
         service = DataService(db)
-        types = service.get_indicator_types()
+        types = service.get_indicator_types(professional_type)
         return IndicatorTypesResponse(types=types)
 
     except Exception as e:

@@ -187,7 +187,7 @@ const tableData = computed(() => {
       planningHeight: business.planning_height,
       hasBasement: business.has_basement,
       columnGrid: business.column_grid,
-      professionalType: props.selectedProfessional === 'all' ? '全部专业工程' : props.selectedProfessional,
+      professionalType: props.selectedProfessional,
       ...projectData.indicators
     }
   })

@@ -288,14 +288,19 @@ class DataService:
         types = self.db.query(BusinessType.business_name).distinct().all()
         return [t[0] for t in types if t[0]]
 
-    def get_indicator_types(self) -> List[str]:
+    def get_indicator_types(self, professional_type: Optional[str] = None) -> List[str]:
         """
         获取所有指标类型
 
         Returns:
             指标类型列表
         """
-        types = self.db.query(CostIndicator.indicator_type).distinct().all()
+        query = self.db.query(CostIndicator.indicator_type)
+
+        if professional_type:
+            query = query.filter(CostIndicator.professional_type == professional_type)
+
+        types = query.distinct().all()
         return [t[0] for t in types if t[0]]
 
     def get_indicator_names(self, professional_type: Optional[str] = None) -> List[str]:

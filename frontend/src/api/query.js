@@ -8,8 +8,10 @@ export const getBusinessTypes = async () => {
   return request.get('/query/business-types')
 }
 
-export const getIndicatorTypes = async () => {
-  return request.get('/query/indicator-types')
+export const getIndicatorTypes = async (professionalType) => {
+  return request.get('/query/indicator-types', {
+    params: professionalType ? { professional_type: professionalType } : undefined
+  })
 }
 
 export const getIndicatorNames = async (professionalType) => {

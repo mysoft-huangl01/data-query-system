@@ -18,10 +18,6 @@
               class="engineering-menu"
               @select="handleEngineeringSelect"
             >
-              <el-menu-item index="all">
-                <el-icon><List /></el-icon>
-                <span>全部专业工程</span>
-              </el-menu-item>
               <el-menu-item
                 v-for="type in professionalTypes"
                 :key="type"
@@ -64,6 +60,18 @@
           @filterChange="handleFilterChange"
         />
 
+        <el-card
+          v-if="currentViewMode === 'professional'"
+          class="dimension-card"
+        >
+          <el-tabs v-model="activeProfessionalDimension" @tab-change="handleProfessionalDimensionChange">
+            <el-tab-pane label="建筑单方" name="建筑单方"></el-tab-pane>
+            <el-tab-pane label="单位造价" name="单位造价"></el-tab-pane>
+            <el-tab-pane label="含量" name="含量"></el-tab-pane>
+            <el-tab-pane label="综合单价" name="综合单价"></el-tab-pane>
+          </el-tabs>
+        </el-card>
+
         <DataTable
           v-if="currentViewMode === 'professional'"
           :pivot-data="pivotData"
@@ -86,14 +94,12 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Grid, List } from '@element-plus/icons-vue'
+import { Grid } from '@element-plus/icons-vue'
 import RightFilterPanel from '@/components/RightFilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
 import IndicatorDataView from '@/components/IndicatorDataView.vue'
 import {
   getBusinessTypes,
-  getIndicatorNames,
-  getIndicatorTypes,
   getProfessionalTypes,
   queryPivot
 } from '@/api/query'
@@ -108,10 +114,9 @@ const loading = ref(false)
 
 const professionalTypes = ref([])
 const businessTypes = ref([])
-const indicatorTypes = ref([])
-const availableIndicatorTypes = ref([])
+const activeProfessionalDimension = ref('建筑单方')
 
-const activeEngineering = ref('all')
+const activeEngineering = ref('')
 const activeSubjectCode = ref('A04020101')
 
 const pivotData = ref({})
@@ -146,6 +151,13 @@ const subjectTreeProps = {
   children: 'children'
 }
 
+const professionalDimensionOptions = [
+  { key: '建筑单方', label: '建筑单方', indicatorType: '建筑单方' },
+  { key: '单位造价', label: '单位造价', indicatorType: '单价' },
+  { key: '含量', label: '含量', indicatorType: '含量' },
+  { key: '综合单价', label: '综合单价', indicatorType: '单方' }
+]
+
 const professionalResultCount = computed(() => Object.keys(pivotData.value || {}).length)
 
 const subjectResultCount = computed(() => {
@@ -173,24 +185,31 @@ const findSubjectLabel = (nodes, code) => {
 
 const activeSubjectLabel = computed(() => findSubjectLabel(subjectTreeData, activeSubjectCode.value))
 
+const syncProfessionalDimension = () => {
+  const currentDimension = professionalDimensionOptions.find(
+    dimension => dimension.key === activeProfessionalDimension.value
+  )
+  const nextDimension = currentDimension || professionalDimensionOptions[0]
+
+  activeProfessionalDimension.value = nextDimension.key
+  currentFilter.value.indicatorType = nextDimension.indicatorType
+}
+
 const loadDropdownData = async () => {
   try {
     loading.value = true
-    const [proData, busData, indData] = await Promise.all([
+    const [proData, busData] = await Promise.all([
       getProfessionalTypes(),
-      getBusinessTypes(),
-      getIndicatorTypes()
+      getBusinessTypes()
     ])
 
     professionalTypes.value = proData?.types || []
     businessTypes.value = busData?.types || []
-    indicatorTypes.value = indData?.types || []
-    availableIndicatorTypes.value = indData?.types || []
+    syncProfessionalDimension()
 
     if (professionalTypes.value.length > 0) {
       activeEngineering.value = professionalTypes.value[0]
       currentFilter.value.professionalType = professionalTypes.value[0]
-      await loadIndicatorTypes(professionalTypes.value[0])
       await handleQuery()
     }
   } catch (error) {
@@ -200,38 +219,9 @@ const loadDropdownData = async () => {
   }
 }
 
-const loadIndicatorTypes = async (professionalType) => {
-  if (!professionalType) {
-    availableIndicatorTypes.value = indicatorTypes.value
-    return
-  }
-
-  try {
-    const data = await getIndicatorNames(professionalType)
-    const types = new Set()
-    ;(data?.names || []).forEach(name => {
-      if (name.includes('含量')) types.add('含量')
-      if (name.includes('单价')) types.add('单价')
-      if (name.includes('单方')) types.add('单方')
-      if (name.includes('建筑单方')) types.add('建筑单方')
-      if (name.includes('综合单价')) types.add('综合单价')
-    })
-    availableIndicatorTypes.value = Array.from(types)
-  } catch (error) {
-    console.error('Failed to load indicator types:', error)
-  }
-}
-
 const handleEngineeringSelect = async (engineering) => {
   activeEngineering.value = engineering
-
-  if (engineering === 'all') {
-    currentFilter.value.professionalType = ''
-    availableIndicatorTypes.value = indicatorTypes.value
-  } else {
-    currentFilter.value.professionalType = engineering
-    await loadIndicatorTypes(engineering)
-  }
+  currentFilter.value.professionalType = engineering
 
   if (currentViewMode.value === 'professional') {
     await handleQuery()
@@ -242,11 +232,23 @@ const handleSubjectSelect = (node) => {
   activeSubjectCode.value = node.code
 }
 
+const handleProfessionalDimensionChange = async () => {
+  const nextDimension = professionalDimensionOptions.find(
+    dimension => dimension.key === activeProfessionalDimension.value
+  )
+
+  currentFilter.value.indicatorType = nextDimension?.indicatorType || ''
+
+  if (currentViewMode.value === 'professional') {
+    await handleQuery()
+  }
+}
+
 const resetFilterState = () => {
   currentFilter.value = {
-    professionalType: activeEngineering.value === 'all' ? '' : activeEngineering.value,
+    professionalType: activeEngineering.value,
     businessType: '',
-    indicatorType: '',
+    indicatorType: currentFilter.value.indicatorType,
     structureType: '',
     foundationType: '',
     floorCountMin: null,
@@ -331,11 +333,10 @@ const handleQuery = async (formVals) => {
 
 watch(currentViewMode, async (newVal) => {
   if (newVal === 'subject') {
-    availableIndicatorTypes.value = indicatorTypes.value
     return
   }
 
-  await loadIndicatorTypes(activeEngineering.value === 'all' ? '' : activeEngineering.value)
+  syncProfessionalDimension()
   await handleQuery()
 })
 
@@ -431,5 +432,23 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.dimension-card :deep(.el-card__body) {
+  padding: 0 20px;
+}
+
+.dimension-card :deep(.el-tabs__header) {
+  margin: 0;
+}
+
+.dimension-card :deep(.el-tabs__nav-wrap::after) {
+  background-color: var(--el-border-color-lighter);
+}
+
+.dimension-card :deep(.el-tabs__item) {
+  height: 56px;
+  font-size: 15px;
+  font-weight: 600;
 }
 </style>
